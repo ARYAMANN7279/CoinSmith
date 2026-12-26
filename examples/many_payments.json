@@ -1,0 +1,66 @@
+{
+  "chain": "regtest",
+  "coins": [
+    {
+      "outpoint": "2bede5d554f94aec952382b4c2051acabcf748c83873786a733b2659bc026cca:0",
+      "amount": 400000,
+      "to": "bcrt1qjrau37vwerwjrr0c6wulnmvup560eunxngwzzj",
+      "script": "001490fbc8f98ec8dd218df8d3b9f9ed9c0d34fcf266"
+    },
+    {
+      "outpoint": "7d7a468bfbd015afd73279472b1f16977960bc39d81188164f28bd46ba5852a9:0",
+      "amount": 300000,
+      "to": "bcrt1qnvfy07kgj69a9kqd4y5nff02ssntmqu5dhngwq",
+      "script": "00149b1247fac8968bd2d80da92934a5ea8426bd8394"
+    },
+    {
+      "outpoint": "6113e1e2c4f90172845b06b5501b3bb26c6fd9085e4cdebc079b47ac8abefdce:0",
+      "amount": 150000,
+      "to": "bcrt1qhd5wvvrux022f7q6defwmsxxzdqrfnjpk43dye",
+      "script": "0014bb68e6307c33d4a4f81a6e52edc0c6134034ce41"
+    }
+  ],
+  "send": [
+    {
+      "to": "bcrt1qgq9v4gu5kezu0ppxkq0ecyg9dn7wvyy5pc0mv3",
+      "amount": 30000
+    },
+    {
+      "to": "bcrt1qmqm8ez9z5h0exd20ta6n2dc9vgg2zlskc3mnk6",
+      "amount": 37000
+    },
+    {
+      "to": "bcrt1qd5fr75xqnw78sjmatxmf2cc2m5ck8kzheu6x8v",
+      "amount": 44000
+    },
+    {
+      "to": "bcrt1qrasyl877vpkr6r5w3xv8y88ydkx7rcuneg7gc7",
+      "amount": 51000
+    },
+    {
+      "to": "bcrt1q2g3tvxwjap6yj5u8ah799jala70gwh4ugy6687",
+      "amount": 58000
+    },
+    {
+      "to": "bcrt1qlancjtqlaxx22av2slv4ts763n5wm99m0sp039",
+      "amount": 65000
+    },
+    {
+      "to": "bcrt1quaqef6502g6t99j0jd2uwf3xq7txdkufvwp7fh",
+      "amount": 72000
+    },
+    {
+      "to": "bcrt1qzvqvzz4wm45ftr49en4x30uz7dmkvflkq5z8dz",
+      "amount": 79000
+    },
+    {
+      "script": "6a0c636f696e736d697468206f6b",
+      "amount": 0
+    }
+  ],
+  "change_to": {
+    "to": "bcrt1qtwcsjrr27vkf8t0vgn805fp533r8fpfkvzwd5z"
+  },
+  "feerate": 8.5,
+  "replaceable": true
+}

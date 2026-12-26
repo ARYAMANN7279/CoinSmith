@@ -1,0 +1,23 @@
+{
+  "chain": "regtest",
+  "coins": [
+    {
+      "outpoint": "eadeb7815291a194099c36d26855d4f9a222591e24b41e9d15da720d3b95a37e:0",
+      "amount": 500000,
+      "to": "bcrt1qduezn77eln3s59649a954flfn8vvrapc6kpfj8yzfkftexmdl72q0fgqcn",
+      "script": "00206f3229fbd9fce30a17552f4b4aa7e999d8c1f438d582991c824d92bc9b6dff94",
+      "witness_script": "522102d41dd933ccd11ca8b0ba0bd7f5336d51f38ab12064e8b508b05dccb9c6f7cc052102ddf2ae52ece7a02b56464769cc2885d2be2c349cdfbc1e1f17cfa81754ae6de62103c4542a3adb7ab5acdd1060139a21378b53c107115f00d2ee1dc56be1fa88e96753ae"
+    }
+  ],
+  "send": [
+    {
+      "to": "bcrt1q4s9zzu5ck3gapt3734fdlp567juy3vv5guj6h9",
+      "amount": 200000
+    }
+  ],
+  "change_to": {
+    "script": "00206f3229fbd9fce30a17552f4b4aa7e999d8c1f438d582991c824d92bc9b6dff94"
+  },
+  "feerate": 5,
+  "replaceable": true
+}

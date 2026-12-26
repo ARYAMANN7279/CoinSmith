@@ -1,0 +1,51 @@
+{
+  "chain": "regtest",
+  "coins": [
+    {
+      "outpoint": "3471d40c04aa5350dc72bda75b16a6134cd2c8ccd37e72a00aaf53b4ded965da:0",
+      "amount": 60000,
+      "to": "mggiJAR8Wiem77mnJkag9QkyhdQ4HqR6t3",
+      "script": "76a9140cd099b142323d09b80bd16f51fddce1cd13825088ac",
+      "kind": "p2pkh"
+    },
+    {
+      "outpoint": "607d0bb4c9f22f83e7c050d9e95b64cad5b806409a84970c5489b67c0274255b:0",
+      "amount": 60000,
+      "to": "2MsyjQuM7UuSDL3fbKUUCLUt6T2eGxgisY4",
+      "script": "a914080a085f8808f7684b2970c04833d7a9234ecd7687",
+      "kind": "p2sh-p2wpkh",
+      "redeem_script": "0014dd8d26167ec280ee7f22d4514fd8e5374a47fd88"
+    },
+    {
+      "outpoint": "35be867d3cd6c119ca3092fabfa710ef093c534b67b885d61a62dccb34f41802:0",
+      "amount": 60000,
+      "to": "bcrt1qxcpf0p56kazxta9hmgelrcqn3qcupj65escrcd",
+      "script": "0014360297869ab74465f4b7da33f1e0138831c0cb54",
+      "kind": "p2wpkh"
+    },
+    {
+      "outpoint": "2c72889bc596e7e25851ebf5c0aff2752add9d37b4cfa4fc5ed2747ff4675a2c:0",
+      "amount": 60000,
+      "to": "bcrt1paxq4edc7z8xwlnr8n4qepnju0szdps9f8knu478a4k0y8dcfj5tszphu5s",
+      "script": "5120e9815cb71e11ccefcc679d4190ce5c7c04d0c0a93da7caf8fdad9e43b7099517",
+      "kind": "p2tr",
+      "taproot_internal_key": "e9815cb71e11ccefcc679d4190ce5c7c04d0c0a93da7caf8fdad9e43b7099517"
+    }
+  ],
+  "send": [
+    {
+      "to": "bcrt1qewngecqrhg9a78325rcwcrc7nyha54mwtgkhzt",
+      "amount": 150000
+    },
+    {
+      "to": "bcrt1pt5ek7hztzugsphfdyynfev89fmz5cmj0qd4u2xztf593afc0e9asdh0xlx",
+      "amount": 30000
+    }
+  ],
+  "change_to": {
+    "to": "bcrt1qsqk5lpeu7q3rhda57ntpe9f7y7v3rkfclgt3gk"
+  },
+  "feerate": 6,
+  "replaceable": true,
+  "tip_height": 2600
+}

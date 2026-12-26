@@ -1,0 +1,22 @@
+{
+  "chain": "regtest",
+  "coins": [
+    {
+      "outpoint": "c3b1a2ffa21b9bba837db51e1631966759d5057eb2c75eb06d37dba0b5a19cf9:0",
+      "amount": 50600,
+      "to": "bcrt1qnckrv5ktgcrr7hltrjuv8swuwx9qwcx2x8q939",
+      "script": "00149e2c3652cb46063f5feb1cb8c3c1dc718a0760ca"
+    }
+  ],
+  "send": [
+    {
+      "to": "bcrt1q8wt7wg57jpsguvv2fsuqnuhlf7qlu3vc7nslrw",
+      "amount": 50000
+    }
+  ],
+  "change_to": {
+    "to": "bcrt1q6n6nqagcujr5rhhayczf8lz3739cnay0vraua2"
+  },
+  "feerate": 1,
+  "replaceable": false
+}

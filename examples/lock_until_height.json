@@ -1,0 +1,31 @@
+{
+  "chain": "regtest",
+  "coins": [
+    {
+      "outpoint": "05a1e2678943424703f1b74b0d9ad55e15789666f179ea8395076ef9f941ec72:0",
+      "amount": 80000,
+      "to": "bcrt1q4nlfsw0g38j37ywsulp4tzxva454h25s7udzd6",
+      "script": "0014acfe9839e889e51f11d0e7c35588cced695baa90"
+    },
+    {
+      "outpoint": "441486b85f50ecdb725cdae309b2b0c01e2fa7d6bb7bb66dafb3d3fe0678837f:0",
+      "amount": 40000,
+      "to": "bcrt1q3rvuuhxzj264jw8qypa5vhu0xpgxd9ns9207ke",
+      "script": "001488d9ce5cc292b55938e0207b465f8f3050669670"
+    }
+  ],
+  "send": [
+    {
+      "to": "bcrt1qt4ygah7kkvh55nsvkrfea3al9g82f5rxdap2l4",
+      "amount": 95000
+    }
+  ],
+  "change_to": {
+    "to": "bcrt1qqdahy37nd9yjmn883mpv9sv0guv4r7lhjxv4yy"
+  },
+  "feerate": 3,
+  "replaceable": false,
+  "lock": {
+    "height": 3000
+  }
+}
