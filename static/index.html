@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coinsmith: safe PSBT builder</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --mute:#6b6b66; --line:#e2e2dc;
+          --in:#2f6fdf; --out:#1f9d6b; --chg:#c9821b; --fee:#c2412d; --warn:#fff4e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:18px 28px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { margin:0; font-size:20px; } header p { margin:2px 0 0; color:var(--mute); }
+  main { max-width:1150px; margin:0 auto; padding:20px 28px 60px; }
+  .tabs button { border:1px solid var(--line); background:var(--card); padding:6px 14px; border-radius:6px; cursor:pointer; margin-right:6px; }
+  .tabs button.on { background:var(--ink); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  textarea { width:100%; min-height:130px; font:12px ui-monospace, Menlo, monospace; border:1px solid var(--line); border-radius:6px; padding:8px; }
+  select, button.go { padding:7px 12px; border-radius:6px; border:1px solid var(--line); background:#fff; }
+  button.go { background:var(--in); color:#fff; border:0; cursor:pointer; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .stat b { display:block; font-size:19px; } .stat span { color:var(--mute); font-size:12px; }
+  .flow { display:grid; grid-template-columns:1fr 60px 1fr; gap:8px; align-items:start; }
+  .box { border-radius:8px; padding:8px 10px; margin:6px 0; color:#fff; font-size:13px; word-break:break-all; }
+  .box.in { background:var(--in); } .box.out { background:var(--out); } .box.chg { background:var(--chg); } .box.fee { background:var(--fee); }
+  .arrow { text-align:center; font-size:28px; color:var(--mute); padding-top:30px; }
+  .badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:rgba(255,255,255,.25); margin-left:6px; }
+  .warn { background:var(--warn); border:1px solid #f0d49a; border-radius:8px; padding:8px 12px; margin:6px 0; }
+  .ok { color:var(--out); } .bad { color:var(--fee); }
+  table { border-collapse:collapse; width:100%; font-size:13px; } td, th { border-bottom:1px solid var(--line); padding:5px 6px; text-align:left; }
+  tr.sel td { background:#eaf1ff; }
+  code, .mono { font:12px ui-monospace, Menlo, monospace; word-break:break-all; }
+  .cmp { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .cmp > div { border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .cmp .chosen { border:2px solid var(--out); }
+  .hide { display:none; } .mute { color:var(--mute); }
+  dl dt { font-weight:600; margin-top:8px; } dl dd { margin:2px 0 0 0; color:#333; }
+</style>
+</head>
+<body>
+<header>
+  <h1>coinsmith</h1>
+  <p>Pick coins, pay people, get change back, and package it all as a PSBT that a signer can check safely.</p>
+</header>
+<main>
+<div class="tabs">
+  <button id="t-build" class="on" onclick="tab('build')">Build a transaction</button>
+  <button id="t-ms" onclick="tab('ms')">2-of-3 multisig</button>
+  <button id="t-learn" onclick="tab('learn')">Words used here</button>
+</div>
+
+<section id="p-build">
+  <div class="card">
+    <div class="row">
+      <label>Example wallet: <select id="fx"></select></label>
+      <label class="mute">or load a file <input type="file" id="file" accept=".json"></label>
+      <button class="go" onclick="run()">Build PSBT</button>
+    </div>
+    <p class="mute" style="margin:8px 0 4px">Spend request JSON (you can edit it):</p>
+    <textarea id="json"></textarea>
+  </div>
+  <div id="err" class="card hide bad"></div>
+  <div id="res" class="hide">
+    <div class="card"><div class="stats" id="stats"></div></div>
+    <div class="card"><h3 style="margin-top:0">Where the money goes</h3>
+      <p class="mute" id="story"></p>
+      <div class="flow"><div id="ins"></div><div class="arrow">&rarr;</div><div id="outs"></div></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Change or no change?</h3>
+      <p class="mute">A change output makes the transaction bigger, so it costs a bit more fee. If the change would be tiny (under 546 sats, "dust") it is not worth creating, and the leftover goes to the fee instead.</p>
+      <div class="cmp" id="cmp"></div>
+    </div>
+    <div class="card" id="warnbox"><h3 style="margin-top:0">Safety checks</h3><div id="warns"></div></div>
+    <div class="card"><h3 style="margin-top:0">Coins in the wallet</h3>
+      <p class="mute">Each coin (UTXO) is an unspent output the wallet can sign for. Highlighted rows were selected by the <b id="strat"></b> strategy.</p>
+      <div style="max-height:320px; overflow:auto"><table id="coins"></table></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">The PSBT</h3>
+      <p class="mute">The unsigned transaction plus the facts a signer needs (the amount and script of every coin spent), encoded in base64. Hand it to a hardware wallet or another signer.</p>
+      <div class="mono" id="psbt" style="max-height:120px; overflow:auto"></div>
+      <p><button class="go" onclick="navigator.clipboard.writeText(document.getElementById('psbt').textContent)">Copy</button></p>
+    </div>
+  </div>
+</section>
+
+<section id="p-ms" class="hide">
+  <div class="card">
+    <p>Three cosigners, any two can spend. Keys come from the public BIP32 test seed on regtest. The page builds a PSBT, two cosigners sign separate copies, they are combined and finalized, and the result is checked by the chainlens script interpreter.</p>
+    <div class="row"><select id="mskind"><option value="wsh">P2WSH (native segwit)</option><option value="sh-wsh">P2SH-P2WSH (wrapped)</option></select>
+      <button class="go" onclick="ms()">Run the demo</button></div>
+  </div>
+  <div id="msres" class="card hide"></div>
+</section>
+
+<section id="p-learn" class="hide"><div class="card"><dl>
+  <dt>UTXO (coin)</dt><dd>An unspent output of an earlier transaction. A wallet balance is just the sum of its UTXOs.</dd>
+  <dt>Coin selection</dt><dd>Choosing which coins to spend. Fewer and cheaper inputs mean a lower fee. coinsmith tries several strategies (branch and bound, largest first, smallest single coin, random draw) and keeps the cheapest valid one.</dd>
+  <dt>Change</dt><dd>Coins cannot be split, so if you spend a 0.01 BTC coin to pay 0.004 BTC, the rest comes back to you as a new output: the change.</dd>
+  <dt>Dust</dt><dd>An output so small (under 546 sats here) that spending it later would cost more than it is worth. Nodes refuse to relay it.</dd>
+  <dt>vbytes and fee rate</dt><dd>Fee = size in virtual bytes x fee rate (sat/vB). Signatures in segwit inputs count only one quarter, which is why segwit is cheaper.</dd>
+  <dt>PSBT</dt><dd>Partially Signed Bitcoin Transaction (BIP174). An unsigned transaction packaged with the data each signer must check before signing.</dd>
+  <dt>RBF</dt><dd>Replace-By-Fee (BIP125). An input sequence number of 0xFFFFFFFD or less says "I may replace this with a higher-fee version if it gets stuck."</dd>
+  <dt>nLockTime</dt><dd>The transaction is not valid before this block height (under 500,000,000) or Unix time (500,000,000 and above). Wallets set it to the current height to discourage miners from rewriting recent blocks (anti-fee-sniping).</dd>
+</dl></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const sats = n => Number(n).toLocaleString() + " sats";
+const NOTE_TEXT = {
+  "high-fee": "The fee is very high (over 1,000,000 sats or over 200 sat/vB). Double check before signing.",
+  "no-change": "No change output: the small leftover was added to the fee instead of creating dust.",
+  "replaceable": "This transaction can be replaced by a higher-fee version (BIP125 opt-in RBF).",
+  "legacy-input-needs-prev-tx": "A legacy coin only has its amount, not the whole previous transaction. Careful signers want the full transaction.",
+  "input-size-estimated": "A script-hash coin came without its script, so its size is an estimate.",
+  "mixed-input-kinds": "Coins of different script types: this makes it easier to link them to one wallet.",
+  "change-script-reused": "Change goes to an address that was already used, which hurts privacy.",
+};
+function tab(t) { for (const k of ["build","ms","learn"]) { $("p-"+k).classList.toggle("hide", k!==t); $("t-"+k).classList.toggle("on", k===t); } }
+async function loadList() {
+  const names = await (await fetch("/api/examples")).json();
+  $("fx").innerHTML = names.map(n => `<option>${esc(n)}</option>`).join("");
+  $("fx").value = names.includes("pay_with_change") ? "pay_with_change" : names[0];
+  await loadExample();
+}
+async function loadExample() { $("json").value = JSON.stringify(await (await fetch("/api/examples/" + $("fx").value)).json(), null, 2); }
+$("fx").onchange = loadExample;
+$("file").onchange = async e => { $("json").value = await e.target.files[0].text(); };
+async function run() {
+  let body; $("err").classList.add("hide");
+  try { body = JSON.parse($("json").value); } catch (e) { return showErr("bad-request", "That is not valid JSON."); }
+  const r = await (await fetch("/api/build", {method:"POST", body: JSON.stringify(body)})).json();
+  if (r.status !== "ok") return showErr(r.reason, r.detail);
+  render(body, r);
+}
+function showErr(reason, msg) { $("res").classList.add("hide"); $("err").classList.remove("hide"); $("err").innerHTML = `<b>${esc(reason)}</b>: ${esc(msg)}`; }
+function render(rq, r) {
+  $("res").classList.remove("hide");
+  const a = r.amounts, lt = r.locktime.value ? `${r.locktime.value} (${r.locktime.kind})` : "none";
+  const change = r.outputs.find(o => o.role === "change");
+  const stats = [["Coins spent", `${r.spend.length}, ${sats(a.in)}`], ["Outputs", `${r.outputs.length}, ${sats(a.out)}`],
+    ["Fee", sats(a.fee)], ["Fee rate", `${r.feerate.actual} sat/vB (target ${r.feerate.target})`], ["Size", `${r.size.vsize} vbytes`],
+    ["RBF", r.replaceable ? "yes, replaceable" : "no, final"], ["Locktime", lt]];
+  $("stats").innerHTML = stats.map(([k,v]) => `<div class="stat"><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  const pay = r.outputs.filter(o => o.role === "payment").reduce((s,o) => s + o.amount, 0);
+  $("story").textContent = `The wallet spends ${r.spend.length} coin(s) worth ${sats(a.in)}, pays ${sats(pay)}` +
+    (change ? `, gets ${sats(change.amount)} back as change` : ", creates no change") + ` and leaves ${sats(a.fee)} for the miner.`;
+  const show = (list, f) => list.slice(0, 12).map(f).join("") + (list.length > 12 ? `<p class="mute">... and ${list.length - 12} more</p>` : "");
+  $("ins").innerHTML = show(r.spend, i => `<div class="box in">${sats(i.amount)}<span class="badge">${esc(i.kind)}</span><br><small>${esc(i.outpoint.slice(0,16))}...${esc(i.outpoint.slice(-3))}</small></div>`);
+  $("outs").innerHTML = show(r.outputs, o => `<div class="box ${o.role === "change" ? "chg" : "out"}">${sats(o.amount)}<span class="badge">${esc(o.kind)}</span>${o.role === "change" ? '<span class="badge">change</span>' : ""}<br><small>${esc(o.address || o.script)}</small></div>`)
+    + `<div class="box fee">${sats(a.fee)}<span class="badge">fee to miner</span></div>`;
+  const c = r.compare, withOk = c.with_change.change >= 546;
+  $("cmp").innerHTML = `<div class="${change ? "chosen" : ""}"><b>With change</b><br>${c.with_change.vsize} vB, fee ${sats(c.with_change.fee)}<br>change ${sats(c.with_change.change)} ${withOk ? "" : '<span class="bad">(dust or negative, not allowed)</span>'}</div>
+    <div class="${change ? "" : "chosen"}"><b>Without change</b><br>${c.without_change.vsize} vB, minimum fee ${sats(c.without_change.min_fee)}<br>actual fee would be ${sats(c.without_change.fee)}</div>`;
+  $("warns").innerHTML = r.notes.length ? r.notes.map(n => `<div class="warn"><b>${esc(n.id)}</b>: ${esc(NOTE_TEXT[n.id] || n.text || "")}</div>`).join("")
+    : '<p class="ok">Nothing to flag. Balance checked: coins in = outputs + fee.</p>';
+  $("strat").textContent = r.algorithm;
+  const chosen = new Set(r.spend.map(i => i.outpoint));
+  const coins = [...rq.coins].sort((x,y) => chosen.has(y.outpoint.toLowerCase()) - chosen.has(x.outpoint.toLowerCase())).slice(0, 200);
+  $("coins").innerHTML = "<tr><th>coin</th><th>amount</th><th>kind</th><th>selected</th></tr>" + coins.map(u => {
+    const s = chosen.has(u.outpoint.toLowerCase());
+    return `<tr class="${s ? "sel" : ""}"><td class="mono">${esc(u.outpoint.slice(0,20))}...${esc(u.outpoint.slice(-3))}</td><td>${sats(u.amount)}</td><td>${esc(u.kind || "")}</td><td>${s ? "yes" : ""}</td></tr>`; }).join("");
+  $("psbt").textContent = r.psbt;
+}
+async function ms() {
+  const r = await (await fetch("/api/multisig?kind=" + $("mskind").value)).json();
+  $("msres").classList.remove("hide");
+  $("msres").innerHTML = `<p><b>${r.all_inputs_valid ? '<span class="ok">Valid</span>' : '<span class="bad">Invalid</span>'}</b>: every input of the signed transaction passed the script interpreter.</p>
+    <p>Address (regtest): <code>${esc(r.address)}</code></p><p>Descriptor: <code>${esc(r.descriptor)}</code></p>
+    <p>Witness script (2 of 3 keys, sorted): <code>${esc(r.witness_script)}</code></p>${r.redeem_script ? `<p>Redeem script: <code>${esc(r.redeem_script)}</code></p>` : ""}
+    <p>Estimated size ${r.vsize_estimated} vB, real size ${r.vsize_actual} vB, fee ${sats(r.fee)}.</p><p>txid <code>${esc(r.txid)}</code></p>
+    <p class="mute">Signed transaction hex:</p><div class="mono">${esc(r.signed_tx)}</div>`;
+}
+loadList();
+</script>
+</body>
+</html>
